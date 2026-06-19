@@ -1,4 +1,4 @@
-# BlinkControl  — Hands-Free Browser Control
+# BlinkControl 👁️🖐️ — Hands-Free Browser Control
 
 BlinkControl is a Chrome extension that lets you control your browser using **eye blinks** and **hand gestures** — no mouse, no keyboard. It runs entirely **client-side** using on-device computer vision, meaning no video data ever leaves your machine.
 
@@ -6,17 +6,50 @@ Built as a Minor Project at **MANIT Bhopal**, BlinkControl combines real-time fa
 
 ---
 
-##  Features
+## 📸 Screenshots
 
-- **Blink-to-Click** — Intentional eye blinks are detected and mapped to browser actions (e.g., click, scroll, navigate).
-- **Hand Gesture Recognition** — Supports gesture-based commands (e.g., swipe to scroll, open palm to pause) for richer, multi-modal control.
+**Dashboard UI — Idle State**
+
+![BlinkControl Dashboard](/screenshots/dashboard-ui.png)
+
+*Clean control panel showing camera feed area, status indicators, and the full gesture/blink command reference.*
+
+**Live in Action**
+
+![BlinkControl Live Demo](screenshots/live-demo.png)
+
+*Real-time camera feed actively tracking face and hand landmarks while browsing — status shows "running" with the last detected gesture displayed live.*
+
+---
+
+## ✨ Features
+
+- **Blink-to-Click** — Intentional eye blinks are detected and mapped to browser actions.
+- **Hand Gesture Recognition** — Finger-count and swipe gestures mapped to navigation and cursor control.
 - **Adaptive Calibration** — Automatically tunes detection thresholds per user to reduce false triggers from natural blinking and varied lighting conditions.
 - **100% Client-Side Inference** — No server calls, no data transmission. Everything runs locally in your browser via WebAssembly.
 - **Low Latency** — Real-time response suitable for everyday browsing.
 
+### 🎮 Gesture & Blink Command Reference
+
+| Gesture / Blink | Action |
+|---|---|
+| ✋ 3 Fingers | Scroll Up |
+| ✌️ 2 Fingers | Scroll Down |
+| ☝️ 1 Finger Move | Control Cursor |
+| 👋 Hand Swipe Left | Navigate Back |
+| 👋 Hand Swipe Right | Navigate Forward |
+| 🤏 Pinch | Click at Cursor |
+| 👁️👁️ Double Blink | New Tab |
+| 👁️ Long Blink | Reload |
+| 😉 Left Wink | Next Tab |
+| 😉 Right Wink | Close Tab |
+
+> 💡 **Tip:** Keep your face and at least one hand visible to the camera, and let calibration finish before using gestures — this is shown directly in the dashboard's instructions banner.
+
 ---
 
-##  How It Works
+## 🧠 How It Works
 
 1. **Face & Hand Tracking** — Uses MediaPipe's `FaceLandmarker` and `GestureRecognizer` models (compiled to WebAssembly) to track facial landmarks and hand positions from the webcam feed in real time.
 2. **EAR-Based Blink Detection** — Computes the **Eye Aspect Ratio (EAR)** from eye landmarks every frame. A sharp, sustained drop in EAR signals a blink.
@@ -27,7 +60,7 @@ Built as a Minor Project at **MANIT Bhopal**, BlinkControl combines real-time fa
 
 ---
 
-##  Tech Stack
+## 🛠️ Tech Stack
 
 | Layer | Technology |
 |---|---|
@@ -40,7 +73,7 @@ Built as a Minor Project at **MANIT Bhopal**, BlinkControl combines real-time fa
 
 ---
 
-##  Project Structure
+## 📁 Project Structure
 
 ```
 BlinkControl/
@@ -56,7 +89,7 @@ BlinkControl/
 └── README.md
 ```
 
->  **Note:** Always load the extension from the `dist/` folder (the built output), **not** the `src/` folder. Chrome needs the compiled/bundled files, not raw source.
+> ⚠️ **Note:** Always load the extension from the `dist/` folder (the built output), **not** the `src/` folder. Chrome needs the compiled/bundled files, not raw source.
 
 ---
 
@@ -108,7 +141,7 @@ This generates a production-ready bundle inside the **`dist/`** folder. This is 
 
 ---
 
-## Development Mode (Live Reload)
+## 🔄 Development Mode (Live Reload)
 
 If you want to make changes and see them reflected without rebuilding manually every time:
 
@@ -120,26 +153,26 @@ Then reload the extension from `chrome://extensions` (click the refresh icon on 
 
 ---
 
-##  Troubleshooting
+## 🧪 Troubleshooting
 
 | Issue | Fix |
 |---|---|
 | Extension doesn't appear after "Load unpacked" | Make sure you selected the `dist/` folder, not the project root or `src/`. |
 | Camera not detected | Check site/browser permissions: `chrome://settings/content/camera`. |
 | Too many false blink triggers | Re-run calibration; ensure good, even lighting on your face. |
-| Gestures not recognized | Make sure your hand is fully visible in the webcam frame, well-lit, and not too close/far from the camera. |
+| Gestures not recognized | Make sure your hand is fully visible in the webcam frame, well-lit, and not too close/far from the camera. Check the gesture reference table above for correct finger counts/swipes. |
 | Build fails | Delete `node_modules` and `package-lock.json`, then run `npm install` again. |
 
 ---
 
-##  Team
+## 👥 Team
 
 Developed as a B.Tech Minor Project at **MANIT Bhopal**, under the guidance of **Prof. Ramesh Thakur**.
 
-- Hemant Singh Rajput
+- Hemant
 - Avaneet Kumar
 - Nidhi Singh Thakur
-
+- Qaseema Fatima Rizvi
 
 ---
 
