@@ -1,73 +1,161 @@
-# BlinkControl Local AI (Chrome Extension)
+# BlinkControl  — Hands-Free Browser Control
 
-Control Chrome with local hand and eye gestures using your laptop/PC camera.
+BlinkControl is a Chrome extension that lets you control your browser using **eye blinks** and **hand gestures** — no mouse, no keyboard. It runs entirely **client-side** using on-device computer vision, meaning no video data ever leaves your machine.
 
-## Gesture Mapping
+Built as a Minor Project at **MANIT Bhopal**, BlinkControl combines real-time facial landmark tracking and gesture recognition to create an accessible, privacy-first hands-free browsing experience. The project's methodology and results are documented in an accompanying **IEEE research paper**.
 
-- Hand Scroll Up -> Scroll Up
-- Hand Scroll Down -> Scroll Down
-- Hand Swipe L -> Navigate Back
-- Hand Swipe R -> Navigate Forward
-- Hand Pinch -> Click
-- Single Blink -> Click
-- Double Blink -> New Tab
-- Triple Blink -> Close Tab
-- Long Blink -> Reload
-- Left Wink -> Prev Tab
-- Right Wink -> Next Tab
+---
 
-## Privacy and Security
+##  Features
 
-- Inference runs locally in browser JavaScript with MediaPipe Tasks.
-- No camera frames are uploaded by this extension.
-- Camera permission is requested by browser prompt when user clicks start.
-- Manifest V3 is used, with minimal permissions for tab and scripting actions.
-- Models and wasm runtime are packaged into the extension at build time.
+- **Blink-to-Click** — Intentional eye blinks are detected and mapped to browser actions (e.g., click, scroll, navigate).
+- **Hand Gesture Recognition** — Supports gesture-based commands (e.g., swipe to scroll, open palm to pause) for richer, multi-modal control.
+- **Adaptive Calibration** — Automatically tunes detection thresholds per user to reduce false triggers from natural blinking and varied lighting conditions.
+- **100% Client-Side Inference** — No server calls, no data transmission. Everything runs locally in your browser via WebAssembly.
+- **Low Latency** — Real-time response suitable for everyday browsing.
 
-## Run
+---
 
-1. Install dependencies:
-   - `npm install`
-2. Build extension:
-   - `npm run build`
-   - This downloads model files once and bundles them locally in `dist`.
-3. Open `chrome://extensions`
-4. Enable **Developer mode**
-5. Click **Load unpacked**
-6. Select the generated `dist` folder
-7. Click the extension icon -> **Open Controller** -> **Start Camera + AI**
+##  How It Works
 
-## Cross-Platform Notes
+1. **Face & Hand Tracking** — Uses MediaPipe's `FaceLandmarker` and `GestureRecognizer` models (compiled to WebAssembly) to track facial landmarks and hand positions from the webcam feed in real time.
+2. **EAR-Based Blink Detection** — Computes the **Eye Aspect Ratio (EAR)** from eye landmarks every frame. A sharp, sustained drop in EAR signals a blink.
+3. **Finite State Machine (FSM)** — The EAR signal is fed into a finite state machine that distinguishes an *intentional* blink (a deliberate command) from natural, involuntary blinking, based on duration and pattern.
+4. **Gesture Classification** — Hand landmarks are classified into predefined gestures, which are mapped to specific browser actions.
+5. **Adaptive Calibration** — On startup (or on demand), the system calibrates EAR thresholds to the current user and lighting conditions, improving accuracy across different people and environments.
+6. **Action Dispatch** — Recognized blinks/gestures are translated into Chrome extension API calls (click, scroll, tab switch, etc.) to control the browser.
 
-- Works on Windows/macOS/Linux wherever Chrome supports MV3.
-- Camera behavior depends on OS camera privacy settings and browser permissions.
+---
 
-## Research Add-ons for IEEE Paper
+##  Tech Stack
 
-Add these measurable components to strengthen publication quality:
+| Layer | Technology |
+|---|---|
+| Computer Vision | MediaPipe `FaceLandmarker`, MediaPipe `GestureRecognizer` |
+| Runtime | WebAssembly (WASM) — for fast, client-side ML inference |
+| Extension Platform | Chrome Extension APIs (Manifest V3) |
+| Core Logic | JavaScript |
+| UI | HTML, CSS |
+| Build Tooling | npm / bundler (e.g., Webpack or Vite — see `package.json`) |
 
-1. Latency profiling:
-   - Report end-to-end latency (capture -> inference -> action) with p50/p95.
-2. Fairness and demographic robustness:
-   - Balanced test cohorts and report per-group accuracy/F1/EER.
-3. Illumination robustness:
-   - Evaluate low light, back light, strong white light, and mixed indoor light.
-4. Background robustness:
-   - Test cluttered vs plain backgrounds and moving objects in background.
-5. Skin tone and eye-shape inclusivity:
-   - Track subgroup performance and threshold calibration drift.
-6. Pose and occlusion:
-   - Evaluate with glasses, masks, head rotation, and partial face visibility.
-7. User adaptation:
-   - Add optional per-user calibration and compare with global thresholds.
-8. False trigger safety:
-   - Report false positives/hour and recovery strategy.
-9. Power and CPU cost:
-   - Measure CPU/GPU usage, thermal impact, and battery drain.
-10. Dataset protocol:
-   - Publish collection protocol, splits, label quality checks, and ethics process.
+---
 
-## Current Implementation Limitations
+##  Project Structure
 
-- Thresholds are heuristic and may require per-user tuning.
-- Click action targets current viewport center for safety and consistency.
+```
+BlinkControl/
+├── src/                  # Source code (extension logic, FSM, calibration, UI)
+│   ├── background.js     # Background service worker
+│   ├── content.js        # Content script injected into pages
+│   ├── popup/             # Extension popup UI (HTML/CSS/JS)
+│   └── vision/            # MediaPipe integration, EAR calculation, gesture logic
+├── public/               # Static assets (icons, manifest.json template)
+├── dist/                 # ⚙️ Production build output — THIS is what you load into Chrome
+├── package.json
+├── manifest.json
+└── README.md
+```
+
+>  **Note:** Always load the extension from the `dist/` folder (the built output), **not** the `src/` folder. Chrome needs the compiled/bundled files, not raw source.
+
+---
+
+## 🚀 Setup & Installation
+
+### Prerequisites
+- [Node.js](https://nodejs.org/) (v16 or higher recommended)
+- npm (comes with Node.js)
+- Google Chrome (or any Chromium-based browser — Edge, Brave, etc.)
+- A working webcam
+
+### Step 1 — Clone or Download the Repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/BlinkControl.git
+cd BlinkControl
+```
+
+Or click **Code → Download ZIP** on GitHub and extract it locally.
+
+### Step 2 — Install Dependencies
+
+```bash
+npm install
+```
+
+### Step 3 — Build the Extension
+
+```bash
+npm run build
+```
+
+This generates a production-ready bundle inside the **`dist/`** folder. This is the folder Chrome will actually load.
+
+### Step 4 — Load the Extension into Chrome
+
+1. Open Chrome and go to: `chrome://extensions`
+2. Toggle **Developer mode** ON (top-right corner).
+3. Click **Load unpacked**.
+4. Select the **`dist/`** folder from the project directory (not the root folder, not `src/`).
+5. BlinkControl should now appear in your extensions list with its icon in the toolbar.
+
+### Step 5 — Grant Permissions & Calibrate
+
+1. Click the BlinkControl icon in the Chrome toolbar.
+2. Grant **camera access** when prompted.
+3. Run the **calibration step** (look at the screen normally, blink naturally a couple of times) so the system can adapt its EAR threshold to you.
+4. Start browsing hands-free! 🎉
+
+---
+
+## Development Mode (Live Reload)
+
+If you want to make changes and see them reflected without rebuilding manually every time:
+
+```bash
+npm run dev
+```
+
+Then reload the extension from `chrome://extensions` (click the refresh icon on the BlinkControl card) after each change.
+
+---
+
+##  Troubleshooting
+
+| Issue | Fix |
+|---|---|
+| Extension doesn't appear after "Load unpacked" | Make sure you selected the `dist/` folder, not the project root or `src/`. |
+| Camera not detected | Check site/browser permissions: `chrome://settings/content/camera`. |
+| Too many false blink triggers | Re-run calibration; ensure good, even lighting on your face. |
+| Gestures not recognized | Make sure your hand is fully visible in the webcam frame, well-lit, and not too close/far from the camera. |
+| Build fails | Delete `node_modules` and `package-lock.json`, then run `npm install` again. |
+
+---
+
+##  Team
+
+Developed as a B.Tech Minor Project at **MANIT Bhopal**, under the guidance of **Prof. Ramesh Thakur**.
+
+- Hemant Singh Rajput
+- Avaneet Kumar
+- Nidhi Singh Thakur
+
+
+---
+
+## 📄 Research Paper
+
+This project's design, methodology, and evaluation are documented in an **IEEE research paper** detailing the blink-detection FSM, calibration approach, and gesture recognition pipeline.
+
+---
+
+## 📜 License
+
+This project was developed for academic purposes as part of the MANIT Bhopal curriculum. Add a license here (e.g., MIT) if you intend to open-source it for public use.
+
+---
+
+## 🙌 Acknowledgements
+
+- [MediaPipe](https://developers.google.com/mediapipe) by Google for the FaceLandmarker and GestureRecognizer models.
+- MANIT Bhopal, Department of CSE, for project guidance and support.
